@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Cómo organizamos la producción?</title>
+<style>
+:root{--bg:#f2f4f3;--panel:#fff;--ink:#1c2a2f;--muted:#4a5a60;--line:#9fb0b5;--acc:#1f4e5f;--accink:#fff}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 Georgia,"Times New Roman",serif}
+header{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;justify-content:space-between;max-width:46rem;margin:0 auto;padding:.75rem 1rem;border-bottom:2px solid var(--ink)}
+header p{margin:0;font:700 1rem/1.3 system-ui,Arial,sans-serif}
+main{max-width:46rem;margin:0 auto;padding:1rem}
+h1,h2,h3{line-height:1.25;margin:.5rem 0}
+h1{font-size:1.9rem}h2{font-size:1.5rem}h3{font-size:1.1rem}
+h2:focus,h1:focus{outline:3px solid var(--acc);outline-offset:3px}
+figure{margin:0 0 1rem}
+img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#dde3e4;border:1px solid var(--line)}
+button,input,textarea{font:inherit}
+.btn{font:600 1rem system-ui,Arial,sans-serif;min-height:2.75rem;padding:.55rem 1rem;border:2px solid var(--acc);background:var(--panel);color:var(--acc);cursor:pointer;border-radius:4px}
+.btn.main{background:var(--acc);color:var(--accink)}
+.btn:hover{text-decoration:underline}
+:focus-visible{outline:3px solid #b35c00;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0}
+.opts{list-style:none;padding:0;margin:1rem 0;display:grid;gap:.75rem}
+.opt{display:block;width:100%;text-align:left;padding:.8rem 1rem;border:2px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer;border-radius:4px;min-height:2.75rem}
+.opt strong{display:block;font-family:system-ui,Arial,sans-serif}
+.opt:hover{background:#e8eef0}
+.q{font-weight:700;font-size:1.15rem}
+label{display:block;font:700 1rem system-ui,Arial,sans-serif;margin:.75rem 0 .25rem}
+input[type=text],textarea{width:100%;padding:.6rem;border:2px solid var(--ink);border-radius:4px;background:#fff;color:var(--ink)}
+textarea{min-height:9rem;resize:vertical}
+.note{background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--acc);padding:.6rem .9rem;margin:1rem 0;font-size:.95rem}
+.err{color:#8a1111;font:700 .95rem system-ui,Arial,sans-serif;margin:.4rem 0}
+.small{font-size:.9rem;color:var(--muted)}
+details{background:var(--panel);border:1px solid var(--line);padding:.5rem .9rem;margin:1rem 0}
+summary{cursor:pointer;font:700 1rem system-ui,Arial,sans-serif}
+.vals{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.5rem;margin:1rem 0}
+.vals div{border:1px solid var(--line);background:var(--panel);padding:.5rem .8rem}
+.vals b{display:block;font:700 .95rem system-ui,Arial,sans-serif}
+pre{white-space:pre-wrap;word-wrap:break-word;background:var(--panel);border:1px solid var(--line);padding:.8rem;font:.95rem/1.5 system-ui,Arial,sans-serif;overflow-wrap:anywhere}
+.sr{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+[hidden]{display:none!important}
+@media(max-width:360px){h1{font-size:1.5rem}main{padding:.6rem}}
+</style>
+</head>
+<body>
+<header>
+  <p>¿Cómo organizamos la producción?</p>
+  <button class="btn" id="btnReset" type="button">Reiniciar simulador</button>
+</header>
+<main id="app" aria-label="Simulador"></main>
+<div id="live" class="sr" aria-live="polite" role="status"></div>
+
+<script>
+// ===== CONFIGURACIÓN =====
+const WEBHOOK_URL = "";
+
+// ===== DATOS DEL MODELO (reglas, efectos y destinos tal como fueron especificados) =====
+// Efectos: [claridad, coordinación, autonomía]
+const IMG = {
+  i1:["img/img_01_situacion_inicial.jpg","Reunión en un taller de mochilas frente a un tablero que indica un pedido de quinientas unidades en quince días."],
+  i2:["img/img_02_produccion_especializada.jpg","Personas trabajando en sectores de corte, costura, ensamblado y terminación, con piezas acumuladas entre distintas etapas de producción."],
+  i3:["img/img_03_equipos_autonomos.jpg","Varios equipos trabajan en mesas separadas y cada equipo ensambla mochilas completas."],
+  i4:["img/img_04_coordinacion_trabajo.jpg","Reunión de coordinación alrededor de un tablero de producción en el que se organizan equipos, etapas y tareas."],
+  i5:["img/img_05_resultado_final.jpg","Mochilas terminadas sobre una mesa, con el espacio de producción al fondo."]
+};
+const NODES = {
+ N1:{img:"i1",title:"¿Cómo organizar el trabajo?",
+  text:["La empresa necesita aumentar considerablemente su producción. Hasta ahora, todos los trabajadores realizaban distintas tareas según las necesidades del momento.","Tienes que decidir cómo organizar el trabajo para afrontar el nuevo pedido."],
+  q:"¿Cómo organizas el trabajo?",
+  opts:[
+   {k:"A",t:"Especializar las tareas",d:"Asignas a cada trabajador una tarea específica: corte, costura, ensamblado o terminación.",fx:[2,-1,-1],next:()=>"N2"},
+   {k:"B",t:"Formar equipos de trabajo",d:"Organizas tres equipos pequeños. Cada equipo se responsabiliza de producir un conjunto completo de mochilas, distribuyendo internamente las tareas según las necesidades.",fx:[-1,1,2],next:()=>"N3"}]},
+ N2:{img:"i2",title:"Coordinación entre sectores",
+  text:["Después de algunos días, la producción ha comenzado a aumentar, pero surgen dificultades.","En el sector de costura se acumulan piezas, mientras que el sector de terminación tiene momentos de inactividad porque no recibe suficientes productos.","Los trabajadores señalan que no siempre saben cuándo deben entregar su trabajo al sector siguiente ni quién debe organizar las prioridades."],
+  q:"¿Cómo intervienes?",
+  opts:[
+   {k:"A",t:"Definir responsabilidades y procedimientos",d:"Estableces con mayor precisión las responsabilidades de cada sector y los procedimientos para pasar el trabajo de una etapa a otra.",fx:[2,1,-1],next:()=>"N4"},
+   {k:"B",t:"Dejar que los sectores resuelvan los problemas sin controles adicionales",d:"Permites que cada sector resuelva las dificultades a medida que aparecen sin establecer nuevos mecanismos formales de coordinación.",fx:[0,-2,1],next:()=>"N4"}]},
+ N3:{img:"i3",title:"El funcionamiento de los equipos",
+  text:["Después de algunos días, los equipos han comenzado a trabajar con cierta autonomía.","Sin embargo, surgen dificultades: algunos producen más rápido que otros, se solicitan materiales por duplicado y no siempre se mantienen los mismos criterios de trabajo.","Los trabajadores indican que necesitan alguna orientación para organizarse."],
+  q:"¿Cómo intervienes?",
+  opts:[
+   {k:"A",t:"Asignar responsables de coordinación",d:"Designas personas responsables de coordinar el trabajo entre los equipos y establecer algunos criterios comunes.",fx:[1,2,-1],next:()=>"N4"},
+   {k:"B",t:"Mantener la autonomía de los equipos",d:"Mantienes la autonomía de los equipos y propones que acuerden entre ellos sus propias formas de trabajo, manteniendo objetivos de producción comunes.",fx:[-1,-1,2],next:()=>"N4"}]},
+ N4:{img:"i4",title:"Una decisión para toda la empresa",
+  text:["Faltan pocos días para la entrega.","Los problemas de coordinación persisten y los socios están preocupados.","Algunos trabajadores esperan instrucciones antes de actuar, mientras que otros toman decisiones por su cuenta.","Es necesario definir cómo se organizará definitivamente el trabajo."],
+  q:"¿Qué decisión tomas?",
+  opts:[
+   {k:"A",t:"Delegar la coordinación operativa",d:"Designas responsables de coordinación y les otorgas atribuciones para resolver los problemas cotidianos, estableciendo claramente sus responsabilidades y los límites de su autoridad.",fx:[1,2,-1],next:v=>(v.co>=7&&v.cl>=6)?"F1":"F2"},
+   {k:"B",t:"Centralizar las decisiones",d:"Decides que todas las cuestiones relevantes deben ser autorizadas por la gerencia. Estableces procedimientos detallados y una supervisión directa.",fx:[2,1,-2],next:()=>"F3"},
+   {k:"C",t:"Dar mayor autonomía a los equipos",d:"Permites que cada equipo organice sus actividades y tome decisiones operativas, siempre que cumpla los objetivos de producción y respete los criterios generales establecidos.",fx:[0,1,1],next:v=>(v.au>=7&&v.co>=5)?"F4":"F2"}]}
+};
+const FINALS = {
+ F1:{name:"Organización coordinada",
+  text:["El trabajo ha adquirido una mayor coordinación.","Las responsabilidades son relativamente claras y existen responsables capaces de resolver problemas operativos sin que todas las decisiones tengan que llegar a la dirección.","La organización consigue integrar mejor las tareas, aunque la existencia de mecanismos de coordinación reduce parte de la autonomía de los equipos."],
+  ref:"Reflexiona brevemente sobre las ventajas y las limitaciones de delegar la coordinación."},
+ F2:{name:"Organización fragmentada",
+  text:["La organización conserva cierta flexibilidad, pero algunas tareas se duplican mientras que otras quedan pendientes.","No siempre está claro quién debe resolver cada problema y resulta difícil integrar las diferentes actividades."],
+  ref:"Reflexiona brevemente sobre si la autonomía y la buena voluntad son suficientes cuando no existen mecanismos adecuados de coordinación."},
+ F3:{name:"Organización centralizada",
+  text:["Las responsabilidades y los procedimientos están claramente establecidos.","Sin embargo, muchas decisiones necesitan autorización de la dirección, lo que produce esperas y reduce la iniciativa de los equipos."],
+  ref:"Reflexiona brevemente sobre las ventajas y los riesgos de concentrar las decisiones."},
+ F4:{name:"Equipos autónomos",
+  text:["Los equipos disponen de un margen importante para organizar sus tareas y resolver problemas.","La autonomía favorece la iniciativa, pero exige mecanismos suficientes de coordinación para integrar el trabajo de los distintos equipos."],
+  ref:"Reflexiona brevemente sobre las condiciones necesarias para que la autonomía funcione dentro de una organización."}
+};
+const INTRO_TEXT = ["La empresa ha recibido un pedido de 500 mochilas que debe entregar en 15 días.","Cuenta con 12 trabajadores, dos máquinas industriales, una persona encargada de compras y una persona encargada de ventas. Habitualmente produce 250 unidades por mes.","El nuevo pedido representa una oportunidad comercial importante, pero obliga a revisar la manera en que se organiza el trabajo.","Asumes el rol de responsable de producción. Tomarás una serie de decisiones organizativas y observarás sus consecuencias. No hay una única forma correcta de organizar el trabajo: el propósito es analizar qué compensaciones produce cada decisión."];
+const REFLEX_Q = "Después de observar las consecuencias de tus decisiones, ¿qué mantendrías y qué cambiarías en la forma de organizar el trabajo? Explica brevemente por qué.";
+const NOMBRE_RES = {F1:"F1 – Organización coordinada",F2:"F2 – Organización fragmentada",F3:"F3 – Organización centralizada",F4:"F4 – Equipos autónomos"};
+
+// ===== ESTADO =====
+let S;
+function freshState(){ return {id:"",v:{cl:5,co:5,au:5},path:[],result:null,final:null,reflex:"",iso:"",human:"",sendMsg:""}; }
+const clamp = n => Math.max(0,Math.min(10,n));
+const $ = s => document.querySelector(s);
+const app = $("#app"), live = $("#live");
+function say(msg){ live.textContent=""; setTimeout(()=>{live.textContent=msg;},50); }
+
+// ===== VOZ =====
+const SS = ("speechSynthesis" in window) && ("SpeechSynthesisUtterance" in window);
+let cur = null;
+function oral(t){ // Solo para el sintetizador: el texto visible no se modifica
+  return t.replace(/\b500\b/g,"quinientas").replace(/\b250\b/g,"doscientas cincuenta").replace(/\b15\b/g,"quince").replace(/\b12\b/g,"doce");
+}
+function stopSpeech(){ cur=null; if(SS) speechSynthesis.cancel(); document.querySelectorAll(".btnStop").forEach(b=>b.hidden=true); }
+function speak(text){
+  if(!SS) return;
+  stopSpeech();
+  const u = new SpeechSynthesisUtterance(oral(text)); u.lang="es-ES"; cur=u;
+  const done=()=>{ if(cur===u){ cur=null; document.querySelectorAll(".btnStop").forEach(b=>b.hidden=true);} };
+  u.onend=done; u.onerror=done;
+  document.querySelectorAll(".btnStop").forEach(b=>b.hidden=false);
+  speechSynthesis.speak(u);
+}
+function listenRow(getText){
+  const r=document.createElement("div"); r.className="row";
+  r.innerHTML='<button class="btn" type="button" data-a="listen">🔊 Escuchar esta pantalla</button><button class="btn btnStop" type="button" data-a="stop" hidden>⏹ Detener lectura</button>';
+  r.querySelector('[data-a=listen]').onclick=()=>speak(getText());
+  r.querySelector('[data-a=stop]').onclick=stopSpeech;
+  const w=document.createElement("div");
+  if(!SS){ r.innerHTML=""; r.innerHTML='<p class="small">La lectura por voz no está disponible en este navegador. Puedes continuar utilizando el texto visible.</p>'; }
+  return r;
+}
+
+// ===== UTILIDADES DE VISTA =====
+function el(html){ const t=document.createElement("div"); t.innerHTML=html; return t; }
+function fig(key){ const f=document.createElement("figure"); const i=document.createElement("img"); i.src=IMG[key][0]; i.alt=IMG[key][1]; f.appendChild(i); return f; }
+function paras(arr){ return arr.map(p=>"<p>"+p+"</p>").join(""); }
+function mount(nodes, title){
+  app.innerHTML=""; nodes.forEach(n=>app.appendChild(n));
+  const h=app.querySelector("h1,h2"); if(h){ h.tabIndex=-1; h.focus(); }
+  window.scrollTo(0,0); say(title);
+}
+
+// ===== PANTALLAS =====
+function showIntro(){
+  stopSpeech();
+  const a=fig("i1");
+  const b=el('<h1>¿Cómo organizamos la producción?</h1>'+paras(INTRO_TEXT)+
+   '<details><summary>Sobre este simulador</summary>'+
+   '<p>Este simulador representa de forma simplificada algunas decisiones relacionadas con la organización del trabajo. Considera únicamente tres dimensiones: claridad, coordinación y autonomía. No pretende reproducir todos los factores que intervienen en una organización real ni predecir resultados empresariales.</p>'+
+   '<p>Las imágenes utilizadas en este simulador fueron generadas con inteligencia artificial y revisadas con finalidad educativa.</p>'+
+   '<p>La inteligencia artificial colaboró en la generación del código del simulador. Las decisiones pedagógicas, las variables, las reglas, sus valores y los umbrales del modelo fueron definidos previamente por sus autores.</p></details>'+
+   '<p class="note">Para registrar el recorrido se solicitará un nombre o identificador acordado y se guardarán la fecha y hora, las decisiones tomadas, el resultado alcanzado, los valores finales de las variables y una breve reflexión final. No introduzcas información personal sensible.</p>'+
+   '<label for="uid">Nombre o identificador acordado</label><input type="text" id="uid" autocomplete="off" maxlength="80" aria-describedby="uerr" required>'+
+   '<p class="err" id="uerr" role="alert"></p>');
+  const l=listenRow(()=>INTRO_TEXT.join(" "));
+  const go=el('<div class="row"><button class="btn main" type="button" id="go">Comenzar</button></div>');
+  mount([a,b,l,go],"Pantalla de presentación");
+  $("#uid").value=S.id;
+  $("#go").onclick=()=>{
+    const v=$("#uid").value.trim();
+    if(!v){ $("#uerr").textContent="Escribe un nombre o identificador para poder comenzar."; $("#uid").focus(); return; }
+    S.id=v; showNode("N1");
+  };
+}
+function showNode(id){
+  stopSpeech();
+  const n=NODES[id];
+  const h=el('<h2>'+n.title+'</h2>'+paras(n.text)+'<p class="q" id="qq">'+n.q+'</p>');
+  const ul=document.createElement("ul"); ul.className="opts"; ul.setAttribute("aria-labelledby","qq");
+  n.opts.forEach(o=>{
+    const li=document.createElement("li"); const b=document.createElement("button"); b.type="button"; b.className="opt";
+    b.innerHTML="<strong>"+o.t+"</strong>"+o.d; b.onclick=()=>choose(id,o); li.appendChild(b); ul.appendChild(li);
+  });
+  const spoken=()=>[n.title].concat(n.text,[n.q],n.opts.map(o=>o.t+". "+o.d)).join(" ");
+  mount([fig(n.img),h,listenRow(spoken),ul],n.title);
+}
+function choose(id,o){
+  stopSpeech();
+  const v=S.v;
+  v.cl=clamp(v.cl+o.fx[0]); v.co=clamp(v.co+o.fx[1]); v.au=clamp(v.au+o.fx[2]); // limitar tras aplicar efectos
+  S.path.push({nodo:id,opcion:o.k,descripcion:o.t});
+  const next=o.next(v); // umbrales evaluados después de aplicar efectos
+  if(next.charAt(0)==="F"){ S.result=next; S.final={claridad:v.cl,coordinacion:v.co,autonomia:v.au}; showFinal(next); }
+  else showNode(next);
+}
+function showFinal(f){
+  stopSpeech();
+  const F=FINALS[f], v=S.final;
+  const spoken=()=>[F.name].concat(F.text,[F.ref,REFLEX_Q]).join(" ");
+  const h=el('<h2>'+F.name+'</h2>'+paras(F.text)+'<p><em>'+F.ref+'</em></p>'+
+   '<h3>Valores finales</h3><div class="vals"><div><b>Claridad</b>'+v.claridad+' de 10</div><div><b>Coordinación</b>'+v.coordinacion+' de 10</div><div><b>Autonomía</b>'+v.autonomia+' de 10</div></div>');
+  const form=el('<p class="q" id="rq">'+REFLEX_Q+'</p><label for="refl">Tu reflexión final</label><textarea id="refl" aria-describedby="rq rerr" required></textarea><p class="err" id="rerr" role="alert"></p><div class="row"><button class="btn main" type="button" id="fin">Finalizar y registrar recorrido</button></div>');
+  mount([fig("i5"),h,listenRow(spoken),form],F.name);
+  $("#refl").value=S.reflex;
+  $("#fin").onclick=finish;
+}
+function finish(){
+  const r=$("#refl").value.trim();
+  if(!r){ $("#rerr").textContent="Escribe tu reflexión para poder finalizar el registro."; $("#refl").focus(); return; }
+  stopSpeech();
+  S.reflex=r; const d=new Date(); S.iso=d.toISOString(); S.human=d.toLocaleString("es");
+  showSummary(); send();
+}
+function record(){
+  return {identificador:S.id,fechaHora:S.iso,recorrido:S.path.slice(),resultado:NOMBRE_RES[S.result],
+          variablesFinales:{claridad:S.final.claridad,coordinacion:S.final.coordinacion,autonomia:S.final.autonomia},reflexionFinal:S.reflex};
+}
+function plain(){
+  const f=S.final;
+  return "Resumen de mi recorrido\nNombre o identificador: "+S.id+"\nFecha y hora: "+S.human+"\nDecisiones:\n"+
+   S.path.map(p=>p.nodo+" → "+p.descripcion).join("\n")+"\nResultado → "+NOMBRE_RES[S.result]+
+   "\nClaridad final: "+f.claridad+"\nCoordinación final: "+f.coordinacion+"\nAutonomía final: "+f.autonomia+"\nReflexión final: "+S.reflex;
+}
+function showSummary(){
+  const h=el('<h2>Resumen de mi recorrido</h2><p id="sendst" role="status"></p><pre id="sumtxt"></pre>'+
+   '<div class="row"><button class="btn main" type="button" id="cp">Copiar resultado</button><button class="btn" type="button" id="rs2">Reiniciar simulador</button></div><p id="cpst" class="small" role="status"></p>');
+  mount([h],"Resumen de mi recorrido");
+  $("#sumtxt").textContent=plain();
+  $("#rs2").onclick=resetAll;
+  $("#cp").onclick=async()=>{
+    const t=plain(); let ok=false;
+    try{ await navigator.clipboard.writeText(t); ok=true; }catch(e){
+      try{ const ta=document.createElement("textarea"); ta.value=t; document.body.appendChild(ta); ta.select(); ok=document.execCommand("copy"); ta.remove(); }catch(e2){}
+    }
+    $("#cpst").textContent= ok ? "El resultado se copió al portapapeles." : "No se pudo copiar automáticamente. Selecciona el texto del resumen y cópialo manualmente.";
+  };
+  if(S.sendMsg) $("#sendst").textContent=S.sendMsg;
+}
+async function send(){
+  let url=null; try{ if(WEBHOOK_URL){ const u=new URL(WEBHOOK_URL); if(/^https?:$/.test(u.protocol)) url=u.href; } }catch(e){}
+  if(!url) return; // Sin webhook: el simulador funciona normalmente
+  let msg;
+  try{
+    // Supuesto: Content-Type text/plain evita preflight CORS en servicios tipo Apps Script; el cuerpo es JSON.
+    const res=await fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(record())});
+    msg = res.ok ? "Tu recorrido se ha registrado correctamente." : "No se ha podido enviar el registro automáticamente. Conserva la copia del resultado que aparece a continuación.";
+  }catch(e){ msg="No se ha podido enviar el registro automáticamente. Conserva la copia del resultado que aparece a continuación."; }
+  S.sendMsg=msg; const n=$("#sendst"); if(n) n.textContent=msg;
+}
+function resetAll(){ stopSpeech(); S=freshState(); showIntro(); }
+$("#btnReset").onclick=resetAll;
+S=freshState(); showIntro();
+</script>
+<!--
+AUDITORÍA LÓGICA (formato: Claridad, Coordinación, Autonomía)
+Valor inicial: (5, 5, 5). Tras cada decisión se limita a 0–10; los umbrales se evalúan después de aplicar los efectos de N4.
+
+Recorrido 1: N1-A → N2-A → N4-A
+  N1-A (+2,-1,-1): (7,4,4)
+  N2-A (+2,+1,-1): (9,5,3)
+  N4-A (+1,+2,-1): (10,7,2)
+  Umbral: Coordinación 7 ≥ 7 y Claridad 10 ≥ 6 → se cumple. Final: F1.
+
+Recorrido 2: N1-B → N3-A → N4-B
+  N1-B (-1,+1,+2): (4,6,7)
+  N3-A (+1,+2,-1): (5,8,6)
+  N4-B (+2,+1,-2): (7,9,4)
+  N4-B conduce siempre a F3. Final: F3.
+
+Recorrido 3: N1-B → N3-B → N4-C
+  N1-B (-1,+1,+2): (4,6,7)
+  N3-B (-1,-1,+2): (3,5,9)
+  N4-C (0,+1,+1): (3,6,10)
+  Umbral: Autonomía 10 ≥ 7 y Coordinación 6 ≥ 5 → se cumple. Final: F4.
+
+Recorrido 4 (F2): N1-A → N2-B → N4-A
+  N1-A: (7,4,4)
+  N2-B (0,-2,+1): (7,2,5)
+  N4-A (+1,+2,-1): (8,4,4)
+  Umbral: Claridad 8 ≥ 6 se cumple, pero Coordinación 4 < 7 NO se cumple → F2.
+  Otro recorrido a F2: N1-A → N2-A → N4-C: (9,5,3) → (9,6,4); Autonomía 4 < 7 no se cumple → F2.
+
+Alcanzabilidad: F1 (recorrido 1), F2 (recorrido 4), F3 (recorrido 2) y F4 (recorrido 3) son alcanzables con las reglas dadas. No se modificó ninguna regla.
+
+Los valores guardados en variablesFinales son los calculados tras la última decisión y antes de mostrar el resultado.
+-->
+</body>
+</html>
